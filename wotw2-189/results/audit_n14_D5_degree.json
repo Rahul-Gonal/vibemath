@@ -1,0 +1,26 @@
+{
+  "tasks": [
+    {
+      "n": 14,
+      "D": 5,
+      "d1": null,
+      "slack": 0,
+      "no_ej": false,
+      "min_diam": 3,
+      "min_kappa": 2,
+      "cut_size": null,
+      "sb_mode": "degree",
+      "status": "TIMEOUT",
+      "iterations": 553,
+      "cut_1_blocks": 61,
+      "ham_path_blocks": 7856,
+      "blocking_clauses": 7917,
+      "cnf_vars": 9486,
+      "base_clauses": 35413,
+      "wall_sec": 302.005536,
+      "witness": null,
+      "feasible_count": null,
+      "feasible_canonical": null
+    }
+  ]
+}

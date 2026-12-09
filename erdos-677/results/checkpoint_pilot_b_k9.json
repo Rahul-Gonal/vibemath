@@ -1,0 +1,20 @@
+{
+  "engine": "engine_b_stride",
+  "k": 9,
+  "n_start": 0,
+  "n_end": 10000000,
+  "next_n": 10000001,
+  "completed": true,
+  "test_allow_overlap": false,
+  "windows_processed": 10000001,
+  "pruned_lemma1": 285715,
+  "pruned_lemma3": 6146053,
+  "surviving_lower_windows": 3568233,
+  "upper_rejected_lemma2": 2959532,
+  "stride_steps": 21479418,
+  "crt_windows": 3,
+  "candidates_checked": 6502029,
+  "verified_collisions": 0,
+  "elapsed_sec": 1.413737,
+  "timestamp_utc": "2026-12-09T06:55:13Z"
+}

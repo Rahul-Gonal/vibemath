@@ -1,0 +1,48 @@
+{
+  "tasks": [
+    {
+      "n": 13,
+      "D": 3,
+      "d1": 2,
+      "slack": 1,
+      "no_ej": false,
+      "min_diam": 3,
+      "min_kappa": 2,
+      "cut_size": null,
+      "sb_mode": "star",
+      "status": "UNSAT",
+      "iterations": 7,
+      "cut_1_blocks": 0,
+      "ham_path_blocks": 96,
+      "blocking_clauses": 96,
+      "cnf_vars": 6670,
+      "base_clauses": 24464,
+      "wall_sec": 182.772873,
+      "witness": null,
+      "feasible_count": null,
+      "feasible_canonical": null
+    },
+    {
+      "n": 13,
+      "D": 3,
+      "d1": 3,
+      "slack": 1,
+      "no_ej": false,
+      "min_diam": 3,
+      "min_kappa": 2,
+      "cut_size": null,
+      "sb_mode": "star",
+      "status": "UNSAT",
+      "iterations": 26,
+      "cut_1_blocks": 0,
+      "ham_path_blocks": 400,
+      "blocking_clauses": 400,
+      "cnf_vars": 6666,
+      "base_clauses": 24455,
+      "wall_sec": 72.560921,
+      "witness": null,
+      "feasible_count": null,
+      "feasible_canonical": null
+    }
+  ]
+}

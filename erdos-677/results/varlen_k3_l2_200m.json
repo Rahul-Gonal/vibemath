@@ -1,0 +1,41 @@
+{
+  "engine": "engine_c_varlen",
+  "k_min": 3,
+  "k_max": 3,
+  "l_min": 2,
+  "l_max": 2,
+  "n_start": 0,
+  "n_max": 200000000,
+  "m_ceiling": 1000000000000000,
+  "precision_note": "Root bracketing uses double (53-bit significand) with +-2 bracket for est<=1e13 and +-8 bracket for 1e13<est<=1e15; windows above m_ceiling are skipped and tracked.",
+  "elapsed_sec": 3.049644,
+  "timestamp_utc": "2026-12-09T10:51:16Z",
+  "hits": [
+    {
+      "n": 4,
+      "k": 3,
+      "m": 13,
+      "l": 2,
+      "classification": "KNOWN_SOLUTION"
+    },
+    {
+      "n": 153,
+      "k": 3,
+      "m": 1363,
+      "l": 2,
+      "classification": "KNOWN_SOLUTION"
+    }
+  ],
+  "pair_coverage": [
+    {
+      "k": 3,
+      "l": 2,
+      "windows_checked": 200000001,
+      "windows_within_ceiling": 200000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 200000000,
+      "modular_hits": 2,
+      "verified_hits": 2
+    }
+  ]
+}

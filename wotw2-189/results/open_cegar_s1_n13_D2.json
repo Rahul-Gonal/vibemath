@@ -1,0 +1,26 @@
+{
+  "tasks": [
+    {
+      "n": 13,
+      "D": 2,
+      "d1": 2,
+      "slack": 1,
+      "no_ej": false,
+      "min_diam": 3,
+      "min_kappa": 2,
+      "cut_size": null,
+      "sb_mode": "star",
+      "status": "UNSAT",
+      "iterations": 1,
+      "cut_1_blocks": 0,
+      "ham_path_blocks": 0,
+      "blocking_clauses": 0,
+      "cnf_vars": 6643,
+      "base_clauses": 24569,
+      "wall_sec": 9.167826,
+      "witness": null,
+      "feasible_count": null,
+      "feasible_canonical": null
+    }
+  ]
+}

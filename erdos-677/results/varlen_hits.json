@@ -1,0 +1,616 @@
+{
+  "engine": "engine_c_varlen",
+  "k_min": 3,
+  "k_max": 15,
+  "l_min": 2,
+  "l_max": 6,
+  "n_start": 0,
+  "n_max": 20000000,
+  "m_ceiling": 1000000000000000,
+  "precision_note": "Root bracketing uses double (53-bit significand) with +-2 bracket for est<=1e13 and +-8 bracket for 1e13<est<=1e15; windows above m_ceiling are skipped and tracked.",
+  "elapsed_sec": 25.417293,
+  "timestamp_utc": "2026-12-09T10:38:57Z",
+  "hits": [
+    {
+      "n": 4,
+      "k": 3,
+      "m": 13,
+      "l": 2,
+      "classification": "KNOWN_SOLUTION"
+    },
+    {
+      "n": 153,
+      "k": 3,
+      "m": 1363,
+      "l": 2,
+      "classification": "KNOWN_SOLUTION"
+    },
+    {
+      "n": 3,
+      "k": 4,
+      "m": 19,
+      "l": 2,
+      "classification": "KNOWN_SOLUTION"
+    },
+    {
+      "n": 8,
+      "k": 4,
+      "m": 43,
+      "l": 2,
+      "classification": "KNOWN_SOLUTION"
+    },
+    {
+      "n": 2,
+      "k": 5,
+      "m": 19,
+      "l": 2,
+      "classification": "KNOWN_PADDED_420"
+    },
+    {
+      "n": 1,
+      "k": 6,
+      "m": 19,
+      "l": 2,
+      "classification": "KNOWN_PADDED_420"
+    },
+    {
+      "n": 0,
+      "k": 7,
+      "m": 19,
+      "l": 2,
+      "classification": "KNOWN_PADDED_420"
+    }
+  ],
+  "pair_coverage": [
+    {
+      "k": 3,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 2,
+      "verified_hits": 2
+    },
+    {
+      "k": 4,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 2,
+      "verified_hits": 2
+    },
+    {
+      "k": 4,
+      "l": 3,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 1,
+      "verified_hits": 0
+    },
+    {
+      "k": 5,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 1493360,
+      "windows_above_ceiling": 18506641,
+      "n_certified_exact_within_m_ceiling": 1148699,
+      "modular_hits": 1,
+      "verified_hits": 1
+    },
+    {
+      "k": 5,
+      "l": 3,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 5,
+      "l": 4,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 6,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 170451,
+      "windows_above_ceiling": 19829550,
+      "n_certified_exact_within_m_ceiling": 151307,
+      "modular_hits": 1,
+      "verified_hits": 1
+    },
+    {
+      "k": 6,
+      "l": 3,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 6,
+      "l": 4,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 6,
+      "l": 5,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 7,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 36450,
+      "windows_above_ceiling": 19963551,
+      "n_certified_exact_within_m_ceiling": 27531,
+      "modular_hits": 1,
+      "verified_hits": 1
+    },
+    {
+      "k": 7,
+      "l": 3,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 5065234,
+      "windows_above_ceiling": 15412299,
+      "n_certified_exact_within_m_ceiling": 3465275,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 7,
+      "l": 4,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 7,
+      "l": 5,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 7,
+      "l": 6,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 8,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 11802,
+      "windows_above_ceiling": 19988199,
+      "n_certified_exact_within_m_ceiling": 9125,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 8,
+      "l": 3,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 885252,
+      "windows_above_ceiling": 19188221,
+      "n_certified_exact_within_m_ceiling": 627374,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 8,
+      "l": 4,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 8,
+      "l": 5,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 8,
+      "l": 6,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 9,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 4964,
+      "windows_above_ceiling": 19995037,
+      "n_certified_exact_within_m_ceiling": 3739,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 9,
+      "l": 3,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 230516,
+      "windows_above_ceiling": 19786570,
+      "n_certified_exact_within_m_ceiling": 160839,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 9,
+      "l": 4,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 9906740,
+      "windows_above_ceiling": 11231666,
+      "n_certified_exact_within_m_ceiling": 6607289,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 9,
+      "l": 5,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 9,
+      "l": 6,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 10,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 2509,
+      "windows_above_ceiling": 19997492,
+      "n_certified_exact_within_m_ceiling": 2064,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 10,
+      "l": 3,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 79400,
+      "windows_above_ceiling": 19925917,
+      "n_certified_exact_within_m_ceiling": 61055,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 10,
+      "l": 4,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 2342902,
+      "windows_above_ceiling": 17900858,
+      "n_certified_exact_within_m_ceiling": 1729895,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 10,
+      "l": 5,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 10,
+      "l": 6,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 11,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 1441,
+      "windows_above_ceiling": 19998560,
+      "n_certified_exact_within_m_ceiling": 1079,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 11,
+      "l": 3,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 33281,
+      "windows_above_ceiling": 19968747,
+      "n_certified_exact_within_m_ceiling": 22415,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 11,
+      "l": 4,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 722067,
+      "windows_above_ceiling": 19346539,
+      "n_certified_exact_within_m_ceiling": 468755,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 11,
+      "l": 5,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 16550544,
+      "windows_above_ceiling": 6691841,
+      "n_certified_exact_within_m_ceiling": 9546251,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 11,
+      "l": 6,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 12,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 903,
+      "windows_above_ceiling": 19999098,
+      "n_certified_exact_within_m_ceiling": 706,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 12,
+      "l": 3,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 16365,
+      "windows_above_ceiling": 19984567,
+      "n_certified_exact_within_m_ceiling": 11969,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 12,
+      "l": 4,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 274613,
+      "windows_above_ceiling": 19749392,
+      "n_certified_exact_within_m_ceiling": 194215,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 12,
+      "l": 5,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 4883822,
+      "windows_above_ceiling": 16029650,
+      "n_certified_exact_within_m_ceiling": 3076905,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 12,
+      "l": 6,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 20000001,
+      "windows_above_ceiling": 0,
+      "n_certified_exact_within_m_ceiling": 20000000,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 13,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 624,
+      "windows_above_ceiling": 19999377,
+      "n_certified_exact_within_m_ceiling": 489,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 13,
+      "l": 3,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 8990,
+      "windows_above_ceiling": 19991471,
+      "n_certified_exact_within_m_ceiling": 5879,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 13,
+      "l": 4,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 121687,
+      "windows_above_ceiling": 19888143,
+      "n_certified_exact_within_m_ceiling": 76215,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 13,
+      "l": 5,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 1734637,
+      "windows_above_ceiling": 18567190,
+      "n_certified_exact_within_m_ceiling": 975239,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 13,
+      "l": 6,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 19470480,
+      "windows_above_ceiling": 2332337,
+      "n_certified_exact_within_m_ceiling": 12277425,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 14,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 455,
+      "windows_above_ceiling": 19999546,
+      "n_certified_exact_within_m_ceiling": 344,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 14,
+      "l": 3,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 5461,
+      "windows_above_ceiling": 19994802,
+      "n_certified_exact_within_m_ceiling": 3944,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 14,
+      "l": 4,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 61235,
+      "windows_above_ceiling": 19943372,
+      "n_certified_exact_within_m_ceiling": 41264,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 14,
+      "l": 5,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 722015,
+      "windows_above_ceiling": 19395435,
+      "n_certified_exact_within_m_ceiling": 439784,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 14,
+      "l": 6,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 7488318,
+      "windows_above_ceiling": 13647322,
+      "n_certified_exact_within_m_ceiling": 4619879,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 15,
+      "l": 2,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 346,
+      "windows_above_ceiling": 19999655,
+      "n_certified_exact_within_m_ceiling": 279,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 15,
+      "l": 3,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 3541,
+      "windows_above_ceiling": 19996623,
+      "n_certified_exact_within_m_ceiling": 2655,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 15,
+      "l": 4,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 33827,
+      "windows_above_ceiling": 19968576,
+      "n_certified_exact_within_m_ceiling": 24335,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 15,
+      "l": 5,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 338213,
+      "windows_above_ceiling": 19713438,
+      "n_certified_exact_within_m_ceiling": 221463,
+      "modular_hits": 0,
+      "verified_hits": 0
+    },
+    {
+      "k": 15,
+      "l": 6,
+      "windows_checked": 20000001,
+      "windows_within_ceiling": 3001414,
+      "windows_above_ceiling": 17425682,
+      "n_certified_exact_within_m_ceiling": 1989343,
+      "modular_hits": 0,
+      "verified_hits": 0
+    }
+  ]
+}
