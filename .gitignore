@@ -1,1 +1,47 @@
+# OS & editor metadata
 .DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+*~
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C / C++ build artifacts & debug symbols
+build/
+*.dSYM/
+*.dylib
+*.so
+*.o
+*.obj
+erdos-677/engine_a
+erdos-677/engine_b
+erdos-677/engine_c
+erdos-677/engine_a_asan
+erdos-677/engine_b_asan
+erdos-677/engine_c_asan
+
+# Logs, temporary files & large solver artifacts
+*.log
+*.tmp
+.tmp_*
+results/blocking_log_*.jsonl
+results/drat_*/
+results/ckpt_*.json
+results/probe_*.json
+results/RECEIPT.json
+results/receipt.json
+
+# Client state & credentials/secrets
+.solve/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*credentials*.json

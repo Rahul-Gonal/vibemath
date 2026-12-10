@@ -1,4 +1,12 @@
 build/
+*.dSYM/
 .venv/
 __pycache__/
+*.py[cod]
+.DS_Store
 *.log
+*.tmp
+.tmp_*
+results/blocking_log_*.jsonl
+results/drat_*/
+results/RECEIPT.json

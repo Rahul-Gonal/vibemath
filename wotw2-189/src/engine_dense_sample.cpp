@@ -4,12 +4,16 @@
 #include <array>
 #include <atomic>
 #include <bit>
+#include <cctype>
+#include <cerrno>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fcntl.h>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -19,7 +23,9 @@
 #include <random>
 #include <sstream>
 #include <string>
+#include <sys/wait.h>
 #include <thread>
+#include <unistd.h>
 #include <vector>
 
 namespace wotw189 {
@@ -362,15 +368,50 @@ bool greedy_repair_to_feasible(
     return is_hard_feasible(adj, cfg, ev);
 }
 
+bool parse_int_strict(const char* s, int& out) {
+    if (s == nullptr || *s == '\0') return false;
+    const char* end = s + std::strlen(s);
+    auto [ptr, ec] = std::from_chars(s, end, out);
+    return ec == std::errc{} && ptr == end;
+}
+
+bool parse_u64_strict(const char* s, std::uint64_t& out) {
+    if (s == nullptr || *s == '\0') return false;
+    const char* end = s + std::strlen(s);
+    auto [ptr, ec] = std::from_chars(s, end, out);
+    return ec == std::errc{} && ptr == end;
+}
+
+bool parse_double_strict(const char* s, double& out) {
+    if (s == nullptr || *s == '\0') return false;
+    char* end = nullptr;
+    errno = 0;
+    double val = std::strtod(s, &end);
+    if (errno != 0 || end != s + std::strlen(s) || !std::isfinite(val)) {
+        return false;
+    }
+    out = val;
+    return true;
+}
+
+std::string trim_ascii(const std::string& s) {
+    std::size_t start = 0;
+    while (start < s.size() && std::isspace(static_cast<unsigned char>(s[start]))) ++start;
+    std::size_t stop = s.size();
+    while (stop > start && std::isspace(static_cast<unsigned char>(s[stop - 1]))) --stop;
+    return s.substr(start, stop - start);
+}
+
 std::vector<GraphMasks> load_seeds(const std::string& path, int target_n) {
     std::vector<GraphMasks> out;
-    if (path.empty()) {
+    if (path.empty() || target_n < 1 || target_n > 64) {
         return out;
     }
     std::ifstream fh(path);
     if (!fh) {
         return out;
     }
+    const std::uint64_t valid_mask = all_vertices_mask(target_n);
     std::string line;
     while (std::getline(fh, line)) {
         auto n_pos = line.find("\"n\"");
@@ -382,8 +423,14 @@ std::vector<GraphMasks> load_seeds(const std::string& path, int target_n) {
         if (colon == std::string::npos) {
             continue;
         }
-        int parsed_n = std::atoi(line.c_str() + colon + 1);
-        if (parsed_n != target_n) {
+        std::size_t num_start = colon + 1;
+        while (num_start < line.size() && std::isspace(static_cast<unsigned char>(line[num_start]))) {
+            ++num_start;
+        }
+        int parsed_n = -1;
+        auto [n_ptr, n_ec] = std::from_chars(
+            line.data() + num_start, line.data() + line.size(), parsed_n);
+        if (n_ec != std::errc{} || parsed_n != target_n) {
             continue;
         }
         auto lbr = line.find('[', m_pos);
@@ -396,10 +443,22 @@ std::vector<GraphMasks> load_seeds(const std::string& path, int target_n) {
         std::stringstream ss(inner);
         std::string tok;
         int idx = 0;
-        while (std::getline(ss, tok, ',') && idx < target_n) {
-            gm[idx++] = std::strtoull(tok.c_str(), nullptr, 10);
+        bool bad_mask = false;
+        while (std::getline(ss, tok, ',')) {
+            if (idx >= target_n) {
+                bad_mask = true;
+                break;
+            }
+            std::string trimmed = trim_ascii(tok);
+            std::uint64_t val = 0;
+            if (!parse_u64_strict(trimmed.c_str(), val) || (val & ~valid_mask) != 0ULL
+                || ((val >> idx) & 1ULL) != 0ULL) {
+                bad_mask = true;
+                break;
+            }
+            gm[idx++] = val;
         }
-        if (idx == target_n) {
+        if (!bad_mask && idx == target_n) {
             out.push_back(gm);
         }
     }
@@ -425,31 +484,102 @@ std::string build_graph_json(const GraphMasks& adj, int n) {
     return os.str();
 }
 
+bool write_all_fd(int fd, const std::string& data) {
+    std::size_t off = 0;
+    while (off < data.size()) {
+        ssize_t n = ::write(fd, data.data() + off, data.size() - off);
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            return false;
+        }
+        off += static_cast<std::size_t>(n);
+    }
+    return true;
+}
+
 bool invoke_verifier_and_save(
     const GraphMasks& adj,
     const SearchConfig& cfg,
     int thread_id
 ) {
-    std::filesystem::create_directories(cfg.results_dir);
-    std::string cand_tmp = cfg.results_dir + "/cand_dense_t" + std::to_string(thread_id) + ".json.tmp";
-    std::string out_tmp = cfg.results_dir + "/ver_dense_t" + std::to_string(thread_id) + ".json.tmp";
-    {
-        std::ofstream cfh(cand_tmp);
-        if (!cfh) {
-            return false;
-        }
-        cfh << build_graph_json(adj, cfg.n);
+    (void)thread_id;
+    std::error_code ec;
+    std::filesystem::create_directories(cfg.results_dir, ec);
+
+    std::string cand_tmpl = cfg.results_dir + "/cand_dense_XXXXXX";
+    std::vector<char> cand_buf(cand_tmpl.begin(), cand_tmpl.end());
+    cand_buf.push_back('\0');
+    int cand_fd = ::mkstemp(cand_buf.data());
+    if (cand_fd < 0) {
+        return false;
+    }
+    std::string cand_tmp(cand_buf.data());
+    bool wrote_cand = write_all_fd(cand_fd, build_graph_json(adj, cfg.n));
+    ::close(cand_fd);
+    if (!wrote_cand) {
+        std::filesystem::remove(cand_tmp, ec);
+        return false;
     }
 
-    std::string py = std::filesystem::exists(cfg.python_bin) ? cfg.python_bin : "python3";
-    std::string cmd = py + " " + cfg.verifier_path + " --input " + cand_tmp
-        + " --slack " + std::to_string(cfg.slack)
-        + (cfg.allow_diam2 ? " --allow-diam2-for-testing" : "")
-        + " --json > " + out_tmp;
-    int rc = std::system(cmd.c_str());
-    std::filesystem::remove(cand_tmp);
-    if (rc != 0) {
-        std::filesystem::remove(out_tmp);
+    std::string out_tmpl = cfg.results_dir + "/ver_dense_XXXXXX";
+    std::vector<char> out_buf(out_tmpl.begin(), out_tmpl.end());
+    out_buf.push_back('\0');
+    int out_fd = ::mkstemp(out_buf.data());
+    if (out_fd < 0) {
+        std::filesystem::remove(cand_tmp, ec);
+        return false;
+    }
+    std::string out_tmp(out_buf.data());
+
+    std::string py = std::filesystem::exists(cfg.python_bin, ec) ? cfg.python_bin : "python3";
+    std::string vp = cfg.verifier_path;
+    std::string flag_in = "--input";
+    std::string flag_slack = "--slack";
+    std::string slack_val = std::to_string(cfg.slack);
+    std::string flag_diam2 = "--allow-diam2-for-testing";
+    std::string flag_json = "--json";
+
+    pid_t pid = ::fork();
+    if (pid < 0) {
+        ::close(out_fd);
+        std::filesystem::remove(cand_tmp, ec);
+        std::filesystem::remove(out_tmp, ec);
+        return false;
+    }
+    if (pid == 0) {
+        if (::dup2(out_fd, STDOUT_FILENO) < 0) {
+            ::_exit(127);
+        }
+        ::close(out_fd);
+        std::vector<char*> argv = {
+            py.data(),
+            vp.data(),
+            flag_in.data(),
+            cand_tmp.data(),
+            flag_slack.data(),
+            slack_val.data(),
+        };
+        if (cfg.allow_diam2) {
+            argv.push_back(flag_diam2.data());
+        }
+        argv.push_back(flag_json.data());
+        argv.push_back(nullptr);
+        ::execvp(py.c_str(), argv.data());
+        ::_exit(127);
+    }
+
+    ::close(out_fd);
+    int status = 0;
+    while (::waitpid(pid, &status, 0) < 0) {
+        if (errno != EINTR) {
+            std::filesystem::remove(cand_tmp, ec);
+            std::filesystem::remove(out_tmp, ec);
+            return false;
+        }
+    }
+    std::filesystem::remove(cand_tmp, ec);
+    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+        std::filesystem::remove(out_tmp, ec);
         return false;
     }
 
@@ -457,7 +587,11 @@ bool invoke_verifier_and_save(
         ? (cfg.results_dir + "/COUNTEREXAMPLE_FOUND.json")
         : (cfg.results_dir + "/dense_witness_n" + std::to_string(cfg.n)
             + "_s" + std::to_string(cfg.slack) + ".json");
-    std::filesystem::rename(out_tmp, final_name);
+    std::filesystem::rename(out_tmp, final_name, ec);
+    if (ec) {
+        std::filesystem::remove(out_tmp, ec);
+        return false;
+    }
     if (cfg.slack == 0 && !cfg.allow_diam2 && !cfg.no_ej) {
         std::cout << "[CONFIRMED COUNTEREXAMPLE] n=" << cfg.n
                   << " saved to " << final_name << std::endl;
@@ -749,18 +883,32 @@ int main(int argc, char** argv) {
             }
             return argv[++i];
         };
+        auto need_int = [&](const std::string& flag) -> int {
+            int val = 0;
+            if (!wotw189::parse_int_strict(need_val(flag), val)) {
+                std::cerr << "Invalid integer for " << flag << "\n";
+                std::exit(2);
+            }
+            return val;
+        };
         if (arg == "--n") {
-            cfg.n = std::atoi(need_val(arg));
+            cfg.n = need_int(arg);
         } else if (arg == "--slack") {
-            cfg.slack = std::atoi(need_val(arg));
+            cfg.slack = need_int(arg);
         } else if (arg == "--threads") {
-            cfg.threads = std::atoi(need_val(arg));
+            cfg.threads = need_int(arg);
         } else if (arg == "--steps") {
-            cfg.steps = std::atoi(need_val(arg));
+            cfg.steps = need_int(arg);
         } else if (arg == "--time") {
-            cfg.time_sec = std::atof(need_val(arg));
+            if (!wotw189::parse_double_strict(need_val(arg), cfg.time_sec) || cfg.time_sec < 0.0) {
+                std::cerr << "Invalid non-negative number for --time\n";
+                return 2;
+            }
         } else if (arg == "--seed") {
-            cfg.seed = std::strtoull(need_val(arg), nullptr, 10);
+            if (!wotw189::parse_u64_strict(need_val(arg), cfg.seed)) {
+                std::cerr << "Invalid unsigned integer for --seed\n";
+                return 2;
+            }
         } else if (arg == "--seed-file") {
             cfg.seed_file = need_val(arg);
         } else if (arg == "--verifier") {

@@ -778,7 +778,7 @@ struct BipartiteBnB {
 }  // namespace
 
 bool is_connected(const std::uint64_t* adj, int n, std::uint64_t* comp_mask_out) {
-    if (n <= 0) {
+    if (adj == nullptr || n <= 0 || n > 64) {
         if (comp_mask_out) *comp_mask_out = 0ULL;
         return false;
     }
@@ -826,9 +826,13 @@ bool is_connected(const std::uint64_t* adj, int n, std::uint64_t* comp_mask_out)
 
 int exact_path_cover(const std::uint64_t* adj, int n,
                      std::vector<std::pair<int, int>>* edges_out) {
-    if (n <= 1) {
+    if (adj == nullptr || n <= 0 || n > 64) {
         if (edges_out) edges_out->clear();
-        return n;
+        return 0;
+    }
+    if (n == 1) {
+        if (edges_out) edges_out->clear();
+        return 1;
     }
     if (n >= 16) {
         // Fast check: if greedy matches lower bound, exact p(G) is known immediately!
@@ -859,7 +863,14 @@ int exact_path_cover(const std::uint64_t* adj, int n,
 
 bool check_path_cover_at_most(const std::uint64_t* adj, int n, int max_paths,
                               std::vector<std::pair<int, int>>* edges_out) {
-    if (max_paths <= 0) return n == 0;
+    if (n == 0) {
+        if (edges_out) edges_out->clear();
+        return max_paths >= 0;
+    }
+    if (adj == nullptr || n < 0 || n > 64 || max_paths <= 0) {
+        if (edges_out) edges_out->clear();
+        return false;
+    }
     if (n <= max_paths) {
         if (edges_out) edges_out->clear();
         return true;
@@ -906,6 +917,7 @@ bool check_path_cover_at_most(const std::uint64_t* adj, int n, int max_paths,
 }
 
 int exact_max_bipartite(const std::uint64_t* adj, int n) {
+    if (adj == nullptr || n <= 0 || n > 64) return 0;
     if (n <= 2) return n;
     BipartiteBnB solver{};
     solver.adj = adj;
@@ -925,6 +937,10 @@ int exact_max_bipartite(const std::uint64_t* adj, int n) {
 }
 
 int exact_max_forest(const std::uint64_t* adj, int n, std::uint64_t* mask_out) {
+    if (adj == nullptr || n <= 0 || n > 64) {
+        if (mask_out) *mask_out = 0ULL;
+        return 0;
+    }
     if (n <= 2) {
         if (mask_out) *mask_out = full_mask(n);
         return n;
@@ -966,7 +982,7 @@ bool find_forest_at_least(const std::uint64_t* adj, int n, int target_f,
         if (forest_mask_out) *forest_mask_out = 0ULL;
         return true;
     }
-    if (target_f > n) return false;
+    if (adj == nullptr || n <= 0 || n > 64 || target_f > n) return false;
     if (target_f <= 2 && n >= target_f) {
         if (forest_mask_out) *forest_mask_out = full_mask(target_f);
         return true;
@@ -1011,6 +1027,7 @@ bool find_forest_at_least(const std::uint64_t* adj, int n, int target_f,
 
 bool eval_invariants_bounded(const std::uint64_t* adj, int n, std::uint64_t node_limit,
                              int* p_out, int* b_out, int* f_out) {
+    if (adj == nullptr || n <= 0 || n > 64) return false;
     if (n <= 20) {
         if (p_out) *p_out = exact_path_cover(adj, n, nullptr);
         if (b_out) *b_out = exact_max_bipartite(adj, n);
@@ -1108,12 +1125,16 @@ bool eval_invariants_bounded(const std::uint64_t* adj, int n, std::uint64_t node
 extern "C" {
 
 int find_disconnected_cut(const std::uint64_t* adj, int n, std::uint64_t* comp_mask) {
+    if (adj == nullptr || n <= 0 || n > 64) {
+        if (comp_mask) *comp_mask = 0ULL;
+        return 0;
+    }
     return wow40::is_connected(adj, n, comp_mask) ? 1 : 0;
 }
 
 int check_path_cover_lt(const std::uint64_t* adj, int n, int target_P,
                         int* out_edges, int* num_edges) {
-    if (target_P <= 1) {
+    if (adj == nullptr || n <= 0 || n > 64 || target_P <= 1) {
         if (num_edges) *num_edges = 0;
         return 0;
     }
@@ -1135,6 +1156,10 @@ int check_path_cover_lt(const std::uint64_t* adj, int n, int target_P,
 
 int find_induced_forest_ge(const std::uint64_t* adj, int n, int target_F,
                            std::uint64_t* forest_mask) {
+    if (adj == nullptr || n <= 0 || n > 64) {
+        if (forest_mask) *forest_mask = 0ULL;
+        return 0;
+    }
     std::uint64_t mask = 0ULL;
     bool found = wow40::find_forest_at_least(adj, n, target_F, &mask);
     if (forest_mask) *forest_mask = mask;
@@ -1143,7 +1168,7 @@ int find_induced_forest_ge(const std::uint64_t* adj, int n, int target_F,
 
 int find_induced_forests_batch(const std::uint64_t* adj, int n, int target_F,
                                int max_count, std::uint64_t* out_masks) {
-    if (max_count <= 0 || !out_masks) return 0;
+    if (adj == nullptr || n <= 0 || n > 64 || max_count <= 0 || !out_masks) return 0;
     std::uint64_t first_mask = 0ULL;
     if (!wow40::find_forest_at_least(adj, n, target_F, &first_mask)) {
         return 0;
@@ -1209,6 +1234,12 @@ int find_induced_forests_batch(const std::uint64_t* adj, int n, int target_F,
 
 void eval_all_invariants(const std::uint64_t* adj, int n,
                          int* p_out, int* b_out, int* f_out) {
+    if (adj == nullptr || n <= 0 || n > 64) {
+        if (p_out) *p_out = 0;
+        if (b_out) *b_out = 0;
+        if (f_out) *f_out = 0;
+        return;
+    }
     if (p_out) *p_out = wow40::exact_path_cover(adj, n, nullptr);
     if (b_out) *b_out = wow40::exact_max_bipartite(adj, n);
     if (f_out) *f_out = wow40::exact_max_forest(adj, n, nullptr);

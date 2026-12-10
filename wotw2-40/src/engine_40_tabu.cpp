@@ -4,10 +4,13 @@
 #include <array>
 #include <atomic>
 #include <bit>
+#include <cerrno>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <fcntl.h>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -16,8 +19,10 @@
 #include <random>
 #include <sstream>
 #include <string>
+#include <sys/wait.h>
 #include <thread>
 #include <tuple>
+#include <unistd.h>
 #include <utility>
 #include <vector>
 
@@ -243,46 +248,137 @@ bool eval_if_non_traceable(const std::array<std::uint64_t, 64>& adj, int n,
     return true;
 }
 
+bool parse_int_strict(const std::string& s, int& out) {
+    if (s.empty()) return false;
+    const char* begin = s.data();
+    const char* end = begin + s.size();
+    auto [ptr, ec] = std::from_chars(begin, end, out);
+    return ec == std::errc{} && ptr == end;
+}
+
+bool parse_u64_strict(const std::string& s, std::uint64_t& out) {
+    if (s.empty()) return false;
+    const char* begin = s.data();
+    const char* end = begin + s.size();
+    auto [ptr, ec] = std::from_chars(begin, end, out);
+    return ec == std::errc{} && ptr == end;
+}
+
+bool parse_double_strict(const std::string& s, double& out) {
+    if (s.empty()) return false;
+    char* end = nullptr;
+    errno = 0;
+    double val = std::strtod(s.c_str(), &end);
+    if (errno != 0 || end != s.c_str() + s.size() || !std::isfinite(val)) {
+        return false;
+    }
+    out = val;
+    return true;
+}
+
+bool write_all_fd(int fd, const std::string& data) {
+    std::size_t off = 0;
+    while (off < data.size()) {
+        ssize_t n = ::write(fd, data.data() + off, data.size() - off);
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            return false;
+        }
+        off += static_cast<std::size_t>(n);
+    }
+    return true;
+}
+
+bool run_verifier_exec(const std::string& python_bin, const std::string& verifier_path,
+                       const std::string& json_path) {
+    std::string py = python_bin;
+    std::string vp = verifier_path;
+    std::string flag_json = "--json";
+    std::string jp = json_path;
+    std::string flag_slack = "--slack";
+    std::string zero = "0";
+
+    pid_t pid = ::fork();
+    if (pid < 0) return false;
+    if (pid == 0) {
+        std::array<char*, 7> argv = {
+            py.data(),
+            vp.data(),
+            flag_json.data(),
+            jp.data(),
+            flag_slack.data(),
+            zero.data(),
+            nullptr,
+        };
+        ::execvp(py.c_str(), argv.data());
+        ::_exit(127);
+    }
+    int status = 0;
+    while (::waitpid(pid, &status, 0) < 0) {
+        if (errno != EINTR) return false;
+    }
+    return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+}
+
 void write_counterexample_if_verified(const Config& cfg, int n, int p, int b, int f,
                                       const std::vector<std::pair<int, int>>& edges) {
-    std::filesystem::create_directories("results");
-    std::string tmp_in = "results/.tabu_candidate_" + std::to_string(n) + ".json";
-    {
-        std::ofstream ofs(tmp_in);
-        ofs << "{\"n\":" << n << ",\"edges\":[";
-        for (std::size_t i = 0; i < edges.size(); ++i) {
-            if (i > 0) ofs << ",";
-            ofs << "[" << edges[i].first << "," << edges[i].second << "]";
-        }
-        ofs << "]}\n";
-    }
-    std::string cmd = cfg.python_bin + " " + cfg.verifier_path + " --json " + tmp_in + " --slack 0";
-    int rc = std::system(cmd.c_str());
-    if (rc == 0) {
-        std::string tmp_ce = "results/.COUNTEREXAMPLE_FOUND.json.tmp";
-        {
-            std::ofstream ofs(tmp_ce);
-            ofs << "{\n"
-                << "  \"source\": \"engine_40_tabu\",\n"
-                << "  \"n\": " << n << ",\n"
-                << "  \"p\": " << p << ",\n"
-                << "  \"b\": " << b << ",\n"
-                << "  \"f\": " << f << ",\n"
-                << "  \"slack\": " << (2 * f - (p + b)) << ",\n"
-                << "  \"edges\": [";
-            for (std::size_t i = 0; i < edges.size(); ++i) {
-                if (i > 0) ofs << ", ";
-                ofs << "[" << edges[i].first << ", " << edges[i].second << "]";
-            }
-            ofs << "]\n}\n";
-            ofs.flush();
-        }
-        std::filesystem::rename(tmp_ce, "results/COUNTEREXAMPLE_FOUND.json");
-        std::cout << "[CONFIRMED COUNTEREXAMPLE] n=" << n
-                  << " p=" << p << " b=" << b << " f=" << f
-                  << " saved=results/COUNTEREXAMPLE_FOUND.json" << std::endl;
-    }
     std::error_code ec;
+    std::filesystem::create_directories("results", ec);
+    std::string tmp_in_tmpl = "results/.tabu_candidate_" + std::to_string(n) + "_XXXXXX";
+    std::vector<char> tmpl_buf(tmp_in_tmpl.begin(), tmp_in_tmpl.end());
+    tmpl_buf.push_back('\0');
+    int cand_fd = ::mkstemp(tmpl_buf.data());
+    if (cand_fd < 0) return;
+    std::string tmp_in(tmpl_buf.data());
+
+    std::ostringstream cand_os;
+    cand_os << "{\"n\":" << n << ",\"edges\":[";
+    for (std::size_t i = 0; i < edges.size(); ++i) {
+        if (i > 0) cand_os << ",";
+        cand_os << "[" << edges[i].first << "," << edges[i].second << "]";
+    }
+    cand_os << "]}\n";
+    bool wrote_cand = write_all_fd(cand_fd, cand_os.str());
+    ::close(cand_fd);
+
+    if (wrote_cand && run_verifier_exec(cfg.python_bin, cfg.verifier_path, tmp_in)) {
+        std::string ce_tmpl = "results/.COUNTEREXAMPLE_FOUND_XXXXXX";
+        std::vector<char> ce_buf(ce_tmpl.begin(), ce_tmpl.end());
+        ce_buf.push_back('\0');
+        int ce_fd = ::mkstemp(ce_buf.data());
+        if (ce_fd >= 0) {
+            std::string tmp_ce(ce_buf.data());
+            std::ostringstream ce_os;
+            ce_os << "{\n"
+                  << "  \"source\": \"engine_40_tabu\",\n"
+                  << "  \"n\": " << n << ",\n"
+                  << "  \"p\": " << p << ",\n"
+                  << "  \"b\": " << b << ",\n"
+                  << "  \"f\": " << f << ",\n"
+                  << "  \"slack\": " << (2 * f - (p + b)) << ",\n"
+                  << "  \"edges\": [";
+            for (std::size_t i = 0; i < edges.size(); ++i) {
+                if (i > 0) ce_os << ", ";
+                ce_os << "[" << edges[i].first << ", " << edges[i].second << "]";
+            }
+            ce_os << "]\n}\n";
+            bool ok = write_all_fd(ce_fd, ce_os.str());
+            ::fsync(ce_fd);
+            ::close(ce_fd);
+            if (ok) {
+                std::filesystem::rename(tmp_ce, "results/COUNTEREXAMPLE_FOUND.json", ec);
+                if (!ec) {
+                    std::cout << "[CONFIRMED COUNTEREXAMPLE] n=" << n
+                              << " p=" << p << " b=" << b << " f=" << f
+                              << " saved=results/COUNTEREXAMPLE_FOUND.json" << std::endl;
+                } else {
+                    std::filesystem::remove(tmp_ce, ec);
+                }
+            } else {
+                std::filesystem::remove(tmp_ce, ec);
+            }
+        }
+    }
     std::filesystem::remove(tmp_in, ec);
 }
 
@@ -302,26 +398,40 @@ int main(int argc, char** argv) {
             }
             return argv[++i];
         };
+        auto need_int = [&](const std::string& flag) -> int {
+            int val = 0;
+            if (!parse_int_strict(need_val(flag), val)) {
+                std::cerr << "Invalid integer for " << flag << "\n";
+                std::exit(2);
+            }
+            return val;
+        };
         if (arg == "--n") {
-            int val = std::stoi(need_val(arg));
+            int val = need_int(arg);
             cfg.n_min = val;
             cfg.n_max = val;
         } else if (arg == "--n-min") {
-            cfg.n_min = std::stoi(need_val(arg));
+            cfg.n_min = need_int(arg);
         } else if (arg == "--n-max") {
-            cfg.n_max = std::stoi(need_val(arg));
+            cfg.n_max = need_int(arg);
         } else if (arg == "--threads") {
-            cfg.threads = std::max(1, std::stoi(need_val(arg)));
+            cfg.threads = std::max(1, need_int(arg));
         } else if (arg == "--steps") {
-            cfg.steps = std::max(1, std::stoi(need_val(arg)));
+            cfg.steps = std::max(1, need_int(arg));
         } else if (arg == "--restarts") {
-            cfg.restarts = std::max(1, std::stoi(need_val(arg)));
+            cfg.restarts = std::max(1, need_int(arg));
         } else if (arg == "--tabu-tenure") {
-            cfg.tabu_tenure = std::max(1, std::stoi(need_val(arg)));
+            cfg.tabu_tenure = std::max(1, need_int(arg));
         } else if (arg == "--seed") {
-            cfg.seed = std::stoull(need_val(arg));
+            if (!parse_u64_strict(need_val(arg), cfg.seed)) {
+                std::cerr << "Invalid unsigned integer for --seed\n";
+                return 2;
+            }
         } else if (arg == "--time-limit") {
-            cfg.time_limit_sec = std::stod(need_val(arg));
+            if (!parse_double_strict(need_val(arg), cfg.time_limit_sec) || cfg.time_limit_sec < 0.0) {
+                std::cerr << "Invalid non-negative number for --time-limit\n";
+                return 2;
+            }
         } else if (arg == "--out") {
             cfg.out_path = need_val(arg);
         } else if (arg == "--verifier") {

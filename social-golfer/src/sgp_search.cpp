@@ -2,6 +2,8 @@
 #include <array>
 #include <atomic>
 #include <bit>
+#include <cerrno>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -2395,6 +2397,34 @@ void run_tabu_worker(int tid,
     coord.total_moves.fetch_add(local_moves, std::memory_order_relaxed);
 }
 
+bool parse_int_strict(const std::string& s, int& out) {
+    if (s.empty()) return false;
+    const char* begin = s.data();
+    const char* end = begin + s.size();
+    auto [ptr, ec] = std::from_chars(begin, end, out);
+    return ec == std::errc{} && ptr == end;
+}
+
+bool parse_u64_strict(const std::string& s, std::uint64_t& out) {
+    if (s.empty()) return false;
+    const char* begin = s.data();
+    const char* end = begin + s.size();
+    auto [ptr, ec] = std::from_chars(begin, end, out);
+    return ec == std::errc{} && ptr == end;
+}
+
+bool parse_double_strict(const std::string& s, double& out) {
+    if (s.empty()) return false;
+    char* end = nullptr;
+    errno = 0;
+    double val = std::strtod(s.c_str(), &end);
+    if (errno != 0 || end != s.c_str() + s.size() || !std::isfinite(val)) {
+        return false;
+    }
+    out = val;
+    return true;
+}
+
 bool parse_args(int argc, char** argv, Config& cfg) {
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
@@ -2406,13 +2436,25 @@ bool parse_args(int argc, char** argv, Config& cfg) {
             return argv[++i];
         };
         if (arg == "--rounds") {
-            cfg.rounds = std::stoi(need_val(arg));
+            if (!parse_int_strict(need_val(arg), cfg.rounds)) {
+                std::cerr << "Invalid integer for --rounds\n";
+                return false;
+            }
         } else if (arg == "--threads") {
-            cfg.threads = std::stoi(need_val(arg));
+            if (!parse_int_strict(need_val(arg), cfg.threads)) {
+                std::cerr << "Invalid integer for --threads\n";
+                return false;
+            }
         } else if (arg == "--time") {
-            cfg.time_limit_sec = std::stod(need_val(arg));
+            if (!parse_double_strict(need_val(arg), cfg.time_limit_sec) || cfg.time_limit_sec < 0.0) {
+                std::cerr << "Invalid non-negative number for --time\n";
+                return false;
+            }
         } else if (arg == "--seed") {
-            cfg.seed = std::stoull(need_val(arg));
+            if (!parse_u64_strict(need_val(arg), cfg.seed)) {
+                std::cerr << "Invalid unsigned integer for --seed\n";
+                return false;
+            }
         } else if (arg == "--out") {
             cfg.out_path = need_val(arg);
         } else if (arg == "--export-prefixes") {

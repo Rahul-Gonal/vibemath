@@ -1,4 +1,5 @@
 build/
+*.dSYM/
 engine_a
 engine_b
 engine_c
@@ -7,6 +8,11 @@ engine_b_asan
 engine_c_asan
 .venv/
 __pycache__/
+*.py[cod]
+.DS_Store
 *.log
+*.tmp
+.tmp_*
 results/ckpt_*.json
 results/probe_*.json
+results/RECEIPT.json

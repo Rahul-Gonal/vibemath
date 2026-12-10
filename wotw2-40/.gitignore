@@ -1,8 +1,11 @@
 build/
+*.dSYM/
 .venv/
 *.log
+*.tmp
+.tmp_*
 __pycache__/
-*.pyc
+*.py[cod]
 .DS_Store
 results/blocking_log_*.jsonl
 results/drat_*/

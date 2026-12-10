@@ -1,0 +1,8 @@
+.DS_Store
+.solve/
+social-golfer/solve.py
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*credentials*.json
