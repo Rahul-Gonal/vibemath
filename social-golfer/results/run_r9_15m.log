@@ -1,0 +1,2 @@
+SUMMARY rounds=9 threads=8 elapsed=900.00s moves=646852269322 throughput=718724215 moves/s best_collisions=14 best_cap_excess=0 best_energy=140 zero_hit=false prefixes_exported=0 (k6=0,k7=0,k8=0)
+SAT_BATCH total=0 sat=0 unsat=0 timeout=0
